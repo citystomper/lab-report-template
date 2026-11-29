@@ -1,0 +1,36 @@
+# Copies lab-report.cls and core.sty from citystomper/latex-classes.
+# Runs daily in the template repository; in a repository created from the
+# template it runs only when started by hand (Actions > Sync classes).
+name: Sync classes
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: github.event_name == 'workflow_dispatch' || github.repository == 'citystomper/lab-report-template'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: citystomper/latex-classes
+          path: .latex-classes
+      - name: Copy and commit
+        run: |
+          cp .latex-classes/lab-report.cls .latex-classes/core.sty .
+          rm -rf .latex-classes
+          git add lab-report.cls core.sty
+          if git diff --cached --quiet; then
+            echo "Classes are up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: sync classes from latex-classes"
+          git push
