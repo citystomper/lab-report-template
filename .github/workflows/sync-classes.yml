@@ -1,11 +1,10 @@
-# Copies lab-report.cls and core.sty from citystomper/latex-classes.
-# Runs daily in the template repository; in a repository created from the
-# template it runs only when started by hand (Actions > Sync classes).
+# Copies lab-report.cls and core.sty from citystomper/latex-classes when
+# started by hand (Actions > Sync classes), e.g. in a repository created
+# from this template.
+# The template itself is updated by latex-classes on every change.
 name: Sync classes
 
 on:
-  schedule:
-    - cron: "0 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -13,7 +12,6 @@ permissions:
 
 jobs:
   sync:
-    if: github.event_name == 'workflow_dispatch' || github.repository == 'citystomper/lab-report-template'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
